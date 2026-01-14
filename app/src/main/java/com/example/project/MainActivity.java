@@ -20,9 +20,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
 
     private Button btnLogout;
+    private Button btnUser;
     private FirebaseAuth mAuth;
     private static final String TAG ="MainActivity";
     private RecyclerView challengeRecyclerView;
@@ -37,12 +38,19 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         mAuth = FirebaseAuth.getInstance();
+        btnUser = findViewById(R.id.btnUser);
         btnLogout = findViewById(R.id.btnLogout);
         //logout button
         btnLogout.setOnClickListener(v ->{
             mAuth.signOut();
             Toast.makeText(MainActivity.this, "You have been logged out", Toast.LENGTH_SHORT).show();
             navigateToLogin();
+        });
+
+        //user profile button
+        btnUser.setOnClickListener(v ->{
+            Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
+            startActivity(intent);
         });
 
         //for challenge card

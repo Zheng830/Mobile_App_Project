@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class RegisterActivity extends AppCompatActivity {
+public class RegisterActivity extends BaseActivity {
 
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
@@ -91,6 +91,7 @@ public class RegisterActivity extends AppCompatActivity {
         user.put("name", null);
         user.put("matricNo", null);
         user.put("phoneNo", null);
+        user.put("profileImageUrl", null);
 
         db.collection("users").document(userID).set(user).addOnSuccessListener(aVoid ->{
             Toast.makeText(RegisterActivity.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();

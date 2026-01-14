@@ -10,4 +10,6 @@
     <color name="accent">#F4989C</color>
     <color name="background">#D6F2F7</color>
     <color name="backgroundDark">#293655</color>
+    <color name="dangerColor">#F45E5E</color>
+    <color name="dangerColorDark">#AC1B1B</color>
 </resources>

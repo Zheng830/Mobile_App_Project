@@ -5,6 +5,11 @@
         <item name="colorSecondary">#DAC4F7</item>
         <item name="colorAccent">#F4989C</item>
         <item name="colorOnBackground">#293655</item>
+        <item name="cardColor1">#9D4AB6</item>
+        <item name="cardColor2">#20ACA8</item>
+        <item name="cardColor3">#D7943B</item>
+        <item name="cardColor4">#23A23B</item>
+        <item name="dangerColor">@color/dangerColor</item>
     </style>
 
     <style name="CustomTextViewStyle">

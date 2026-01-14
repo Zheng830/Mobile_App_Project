@@ -9,6 +9,7 @@
         <item name="cardColor2">#B2DFDB</item>
         <item name="cardColor3">#FFE0B2</item>
         <item name="cardColor4">#C8E6C9</item>
+        <item name="dangerColor">@color/dangerColorDark</item>
     </style>
 
     <style name="CustomTextViewStyle">
@@ -23,6 +24,7 @@
     <attr name="cardColor2" format="color" />
     <attr name="cardColor3" format="color" />
     <attr name="cardColor4" format="color" />
+    <attr name="dangerColor" format="color"/>
 
     
 </resources>
