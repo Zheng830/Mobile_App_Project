@@ -8,12 +8,17 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class RegisterActivity extends AppCompatActivity {
 
     private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
     private EditText etEmail, etPassword, etConfirmPass;
     private Button btnRegister;
     private TextView tvLoginLink;
@@ -24,6 +29,7 @@ public class RegisterActivity extends AppCompatActivity {
         setContentView(R.layout.activity_register);
 
         mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
 
         etEmail = findViewById(R.id.etRegEmail);
         etPassword = findViewById(R.id.etRegPassword);
@@ -56,8 +62,12 @@ public class RegisterActivity extends AppCompatActivity {
             mAuth.createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener(RegisterActivity.this, task -> {
                         if (task.isSuccessful()) {
-                            Toast.makeText(RegisterActivity.this, "Registration Successful!", Toast.LENGTH_SHORT).show();
+                            FirebaseUser firebaseUser = mAuth.getCurrentUser();
+                            String userID = firebaseUser.getUid();
 
+                            saveUserDataToFirebaseStore(userID, email);
+
+                            Toast.makeText(RegisterActivity.this, "Registration Successful!", Toast.LENGTH_SHORT).show();
 
                             Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
                             //prevent user going back to register
@@ -72,5 +82,20 @@ public class RegisterActivity extends AppCompatActivity {
         });
 
         tvLoginLink.setOnClickListener(v -> finish());
+    }
+
+    private void saveUserDataToFirebaseStore(String userID, String email){
+        Map<String, Object> user = new HashMap<>();
+        user.put("email", email);
+        user.put("name", null);
+        user.put("matricNo", null);
+        user.put("phoneNo", null);
+
+        db.collection("users").document(userID).set(user).addOnSuccessListener(aVoid ->{
+            Toast.makeText(RegisterActivity.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();
+            finish();
+        }).addOnFailureListener(e ->{
+            Toast.makeText(RegisterActivity.this, "Error saving user data: "+ e.getMessage(), Toast.LENGTH_LONG).show();
+        });
     }
 }
