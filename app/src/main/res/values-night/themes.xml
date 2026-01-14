@@ -6,4 +6,12 @@
         <item name="colorAccent">#F4989C</item>
         <item name="colorOnBackground">#293655</item>
     </style>
+
+    <style name="CustomTextViewStyle">
+        <item name="android:textColor">#EBF6EC</item>
+    </style>
+    
+    <style name="CustomButtonStyle">
+        <item name="android:textColor">#652525</item>
+    </style>
 </resources>

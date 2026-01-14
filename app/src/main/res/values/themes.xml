@@ -5,21 +5,24 @@
         <item name="colorSecondary">#AC81DD</item>
         <item name="colorAccent">#DF737D</item>
         <item name="colorOnBackground">#D6F2F7</item>
+        <item name="cardColor1">#E1BEE7</item>
+        <item name="cardColor2">#B2DFDB</item>
+        <item name="cardColor3">#FFE0B2</item>
+        <item name="cardColor4">#C8E6C9</item>
     </style>
 
-    <!-- Custom Style for EditText -->
-    <style name="CustomEditTextStyle">
-        <item name="android:textColor">#000080</item> <!-- Navy blue -->
-        <item name="android:textSize">18sp</item>
-        <item name="android:background">#D0E8F2</item> <!-- Light blue -->
+    <style name="CustomTextViewStyle">
+        <item name="android:textColor">#652525</item>
     </style>
 
-    <!-- Custom Style for Button -->
     <style name="CustomButtonStyle">
-        <item name="android:backgroundTint">#6200EE</item> <!-- Purple background -->
-        <item name="android:textColor">#FFFFFF</item> <!-- White text -->
-        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">#EBF6EC</item>
     </style>
+    <!-- Declare custom attributes for card background colors -->
+    <attr name="cardColor1" format="color" />
+    <attr name="cardColor2" format="color" />
+    <attr name="cardColor3" format="color" />
+    <attr name="cardColor4" format="color" />
 
-
+    
 </resources>

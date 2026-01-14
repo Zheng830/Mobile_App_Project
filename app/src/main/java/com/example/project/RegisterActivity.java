@@ -63,6 +63,7 @@ public class RegisterActivity extends AppCompatActivity {
                     .addOnCompleteListener(RegisterActivity.this, task -> {
                         if (task.isSuccessful()) {
                             FirebaseUser firebaseUser = mAuth.getCurrentUser();
+                            assert firebaseUser != null;
                             String userID = firebaseUser.getUid();
 
                             saveUserDataToFirebaseStore(userID, email);
@@ -94,8 +95,6 @@ public class RegisterActivity extends AppCompatActivity {
         db.collection("users").document(userID).set(user).addOnSuccessListener(aVoid ->{
             Toast.makeText(RegisterActivity.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();
             finish();
-        }).addOnFailureListener(e ->{
-            Toast.makeText(RegisterActivity.this, "Error saving user data: "+ e.getMessage(), Toast.LENGTH_LONG).show();
-        });
+        }).addOnFailureListener(e -> Toast.makeText(RegisterActivity.this, "Error saving user data: "+ e.getMessage(), Toast.LENGTH_LONG).show());
     }
 }
