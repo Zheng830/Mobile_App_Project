@@ -60,9 +60,7 @@ public class ProfileActivity extends BaseActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Delete Account")
                 .setMessage("Are you sure you want to delete your account? This action is irreversible and will remove all your data.")
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    deleteUserAccount();
-                })
+                .setPositiveButton("Delete", (dialog, which) -> deleteUserAccount())
                 .setNegativeButton("Cancel", null)
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .show();
@@ -78,9 +76,7 @@ public class ProfileActivity extends BaseActivity {
         String userId = currentUser.getUid();
         Toast.makeText(this, "Deleting account...", Toast.LENGTH_SHORT).show();
 
-        deleteFirestoreData(userId, () -> {
-            deleteAuthUser(currentUser);
-        });
+        deleteFirestoreData(userId, () -> deleteAuthUser(currentUser));
     }
 
     private void deleteFirestoreData(String userId, final Runnable onComplete) {

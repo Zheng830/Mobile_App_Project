@@ -22,15 +22,15 @@ public class BaseActivity extends AppCompatActivity implements SensorEventListen
         super.onCreate(savedInstanceState);
 
         sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
-        registerSensor(Sensor.TYPE_LIGHT);
+        registerSensor();
     }
 
-    private void registerSensor(int sensorType){
-        Sensor sensor = sensorManager.getDefaultSensor(sensorType);
+    private void registerSensor(){
+        Sensor sensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
         if (sensor != null) {
             sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL);
         } else {
-            Toast.makeText(this, "Sensor type " + sensorType + " not available.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Sensor type " + Sensor.TYPE_LIGHT + " not available.", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -58,7 +58,7 @@ public class BaseActivity extends AppCompatActivity implements SensorEventListen
     @Override
     protected void onResume() {
         super.onResume();
-        registerSensor(Sensor.TYPE_LIGHT);
+        registerSensor();
     }
 
 }
