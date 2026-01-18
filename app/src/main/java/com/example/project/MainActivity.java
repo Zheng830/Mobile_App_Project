@@ -92,13 +92,12 @@ public class MainActivity extends BaseActivity {
         });
 
         generateQrButton.setOnClickListener(v -> {
-            // Hardcoded classId for testing purposes
+            //testing
             generateAndDisplayQrCode("TEST-101");
         });
     }
 
     private void setupChallengesRecyclerView() {
-        // Daily Challenges UI
         RecyclerView challengeRecyclerView = findViewById(R.id.challengesRecyclerView);
         challengeList = new ArrayList<>();
         challengeAdapter = new ChallengeAdapter(this, challengeList);
@@ -109,7 +108,6 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        // Ensure user is logged in, if not, redirect to login
         if (mAuth.getCurrentUser() == null) {
             navigateToLogin();
         }
@@ -136,7 +134,7 @@ public class MainActivity extends BaseActivity {
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && task.getResult() != null) {
-                        challengeList.clear(); // Start with a fresh list
+                        challengeList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             Challenge challenge = document.toObject(Challenge.class);
                             challengeList.add(challenge);
@@ -153,22 +151,18 @@ public class MainActivity extends BaseActivity {
                                     .addOnSuccessListener(nextTask -> {
                                         for (QueryDocumentSnapshot document : nextTask) {
                                             Challenge challenge = document.toObject(Challenge.class);
-                                            // A simple check to avoid adding duplicates
                                             if (!challengeList.contains(challenge)) {
                                                 challengeList.add(challenge);
                                             }
                                         }
                                         Log.d(TAG, "Fetched additional challenges. Total: " + challengeList.size());
-                                        // Notify the adapter ONLY after the second fetch is complete
                                         challengeAdapter.notifyDataSetChanged();
                                     })
                                     .addOnFailureListener(e -> {
                                         Log.w(TAG, "Error getting additional documents.", e);
-                                        // Even if the second call fails, update UI with what we have
                                         challengeAdapter.notifyDataSetChanged();
                                     });
                         } else {
-                            // If we found enough challenges initially, notify the adapter right away
                             challengeAdapter.notifyDataSetChanged();
                         }
                     } else {
@@ -179,10 +173,8 @@ public class MainActivity extends BaseActivity {
 
     private void generateAndDisplayQrCode(String classId) {
         Toast.makeText(this, "Generating QR Code...", Toast.LENGTH_SHORT).show();
-        // Run the heavy QR code generation on a background thread
         qrGeneratorExecutor.execute(() -> {
             try {
-                // 1. Create the data payload for the QR code
                 QRScannerActivity.QRAttendanceData attendanceData = new QRScannerActivity.QRAttendanceData();
                 attendanceData.type = "ATTENDANCE_CHECK_IN";
                 attendanceData.classId = classId;
@@ -191,15 +183,12 @@ public class MainActivity extends BaseActivity {
                 sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
                 attendanceData.sessionId = sdf.format(new Date());
 
-                // 2. Convert the payload to a JSON string
                 Gson gson = new Gson();
                 String jsonQrData = gson.toJson(attendanceData);
                 Log.d(TAG, "Generated QR JSON: " + jsonQrData);
 
-                // 3. Generate the QR code bitmap
                 final Bitmap qrCodeBitmap = createQrCodeBitmap(jsonQrData, 300, 300);
 
-                // 4. Post the result back to the main thread to show the dialog
                 runOnUiThread(() -> showQrCodeDialog(qrCodeBitmap, classId));
 
             } catch (WriterException e) {
@@ -210,16 +199,13 @@ public class MainActivity extends BaseActivity {
     }
 
     private void showQrCodeDialog(Bitmap qrBitmap, String classId) {
-        // Inflate the custom dialog layout
         View dialogView = LayoutInflater.from(this).inflate(R.layout.activity_generateqr, null);
         ImageView dialogQrImage = dialogView.findViewById(R.id.dialog_qr_code_image);
         TextView dialogTitle = dialogView.findViewById(R.id.dialog_title);
 
-        // Set the generated QR code and title
         dialogQrImage.setImageBitmap(qrBitmap);
         dialogTitle.setText("Scan for " + classId);
 
-        // Build and display the dialog
         new AlertDialog.Builder(this)
                 .setView(dialogView)
                 .setPositiveButton("Close", (dialog, which) -> dialog.dismiss())
