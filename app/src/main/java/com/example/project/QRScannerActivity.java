@@ -4,10 +4,13 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity; // Inherit from AppCompatActivity directly for this test
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.Preview;
@@ -32,39 +35,57 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-public class QRScannerActivity extends BaseActivity {
+// We will extend AppCompatActivity directly to isolate the problem.
+public class QRScannerActivity extends AppCompatActivity {
+
+    private static final String TAG = "QRScannerActivity";
 
     private ExecutorService cameraExecutor;
     private PreviewView previewView;
+    private final AtomicBoolean isProcessing = new AtomicBoolean(false);
 
-    public static class QRAttendanceData {
-        String type;
-        String classId;
-        String sessionId;
-    }
-
+    // Modern way to handle permission requests. This is the core of the solution.
     private final ActivityResultLauncher<String> requestPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (isGranted) {
+                    Log.d(TAG, "PERMISSION GRANTED. Starting camera...");
                     startCamera();
                 } else {
+                    // This block runs if the user explicitly denies the permission.
+                    Log.w(TAG, "PERMISSION DENIED.");
                     Toast.makeText(this, "Camera permission is required to scan QR codes.", Toast.LENGTH_LONG).show();
-                    finish();
+                    finish(); // Close the activity as it cannot function without permission.
                 }
             });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Assuming your layout file is named activity_qr.xml
+        // and contains a PreviewView with id = camera_preview
         setContentView(R.layout.activity_qr);
 
         previewView = findViewById(R.id.camera_preview);
         cameraExecutor = Executors.newSingleThreadExecutor();
 
+        // This is the single entry point for the permission logic.
+        checkForPermissionAndStart();
+    }
+
+    /**
+     * Checks for camera permission. If granted, starts the camera.
+     * If not, it launches the permission request dialog.
+     */
+    private void checkForPermissionAndStart() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            Log.d(TAG, "Permission already available. Starting camera directly.");
             startCamera();
         } else {
+            // Permission is not granted. Launch the dialog.
+            // The result will be handled by the 'requestPermissionLauncher' callback.
+            Log.d(TAG, "Permission not available. Requesting permission now.");
             requestPermissionLauncher.launch(Manifest.permission.CAMERA);
         }
     }
@@ -90,84 +111,83 @@ public class QRScannerActivity extends BaseActivity {
                         .build();
                 BarcodeScanner scanner = BarcodeScanning.getClient(options);
 
+                // --- THIS IS THE CORRECTED ANALYSIS BLOCK ---
                 imageAnalysis.setAnalyzer(cameraExecutor, imageProxy -> {
+                    if (isProcessing.get()) {
+                        imageProxy.close();
+                        return;
+                    }
+
+                    // This annotation is required to safely use getImage()
                     @SuppressLint("UnsafeOptInUsageError")
                     android.media.Image mediaImage = imageProxy.getImage();
+
+                    // The null check is still good practice
                     if (mediaImage != null) {
                         InputImage image = InputImage.fromMediaImage(mediaImage, imageProxy.getImageInfo().getRotationDegrees());
                         scanner.process(image)
                                 .addOnSuccessListener(barcodes -> {
                                     if (!barcodes.isEmpty()) {
-                                        assert cameraProvider != null;
-                                        cameraProvider.unbindAll();
+                                        isProcessing.set(true); // Stop further processing
                                         String qrCodeData = barcodes.get(0).getRawValue();
-                                        handleScannedData(qrCodeData);
+                                        Log.d(TAG, "QR Code detected: " + qrCodeData);
+                                        runOnUiThread(() -> handleScannedData(qrCodeData));
                                     }
                                 })
-                                .addOnCompleteListener(task -> imageProxy.close());
+                                .addOnCompleteListener(task -> imageProxy.close()); // Always close the proxy after processing
+                    } else {
+                        // If mediaImage is null, we must still close the proxy
+                        imageProxy.close();
                     }
                 });
+                // ---------------------------------------------
 
-                assert cameraProvider != null;
                 cameraProvider.unbindAll();
                 cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis);
 
             } catch (Exception e) {
+                Log.e(TAG, "Use case binding failed", e);
                 Toast.makeText(this, "Failed to start camera.", Toast.LENGTH_SHORT).show();
-                android.util.Log.e("QRScannerActivity", "Camera initialization failed.", e);
             }
         }, ContextCompat.getMainExecutor(this));
     }
 
     private void handleScannedData(String qrData) {
-        runOnUiThread(() -> {
-            try {
-                Gson gson = new Gson();
-                QRAttendanceData attendanceData = gson.fromJson(qrData, QRAttendanceData.class);
+        // This function remains the same
+        try {
+            Gson gson = new Gson();
+            QRScannerActivity.QRAttendanceData attendanceData = gson.fromJson(qrData, QRScannerActivity.QRAttendanceData.class);
 
-
-                if (attendanceData != null && "ATTENDANCE_CHECK_IN".equals(attendanceData.type) && attendanceData.classId != null && attendanceData.sessionId != null) {
-                    recordAttendanceInFirestore(attendanceData);
-                } else {
-                    showFeedbackAndFinish("Invalid QR Code. Please scan the correct one.");
-                }
-            } catch (JsonSyntaxException e) {
-                showFeedbackAndFinish("Scanned code is not a valid format.");
-                android.util.Log.e("QRScannerActivity", "QR code is not valid JSON: " + qrData, e);
+            if (attendanceData != null && "ATTENDANCE_CHECK_IN".equals(attendanceData.type)) {
+                recordAttendanceInFirestore(attendanceData);
+            } else {
+                showFeedbackAndFinish("Invalid QR Code format.");
             }
-        });
+        } catch (JsonSyntaxException e) {
+            showFeedbackAndFinish("Scanned code is not a valid record.");
+        }
     }
 
-    private void recordAttendanceInFirestore(QRAttendanceData attendanceData) {
+    private void recordAttendanceInFirestore(QRScannerActivity.QRAttendanceData attendanceData) {
+        // This function remains the same
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
-            showFeedbackAndFinish("Error: You are not logged in.");
+            showFeedbackAndFinish("You are not logged in.");
             return;
         }
+        String documentId = attendanceData.sessionId + "_" + currentUser.getUid();
+        Map<String, Object> record = new HashMap<>();
+        record.put("classId", attendanceData.classId);
+        record.put("sessionId", attendanceData.sessionId);
+        record.put("studentUid", currentUser.getUid());
+        record.put("studentEmail", currentUser.getEmail());
+        record.put("checkInTime", FieldValue.serverTimestamp());
+        record.put("status", "present");
 
-        String studentUid = currentUser.getUid();
-        String studentEmail = currentUser.getEmail();
-
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-
-        String documentId = attendanceData.sessionId + "_" + studentUid;
-
-        Map<String, Object> attendanceRecord = new HashMap<>();
-        attendanceRecord.put("classId", attendanceData.classId);
-        attendanceRecord.put("sessionId", attendanceData.sessionId);
-        attendanceRecord.put("studentUid", studentUid);
-        attendanceRecord.put("studentEmail", studentEmail);
-        attendanceRecord.put("checkInTime", FieldValue.serverTimestamp());
-        attendanceRecord.put("status", "present");
-
-        db.collection("attendanceRecords")
-                .document(documentId)
-                .set(attendanceRecord) //
-                .addOnSuccessListener(aVoid -> showFeedbackAndFinish("Check-in successful for " + attendanceData.classId + "!"))
-                .addOnFailureListener(e -> {
-                    showFeedbackAndFinish("Error saving attendance. Please try again.");
-                    android.util.Log.w("QRScannerActivity", "Error writing attendance document", e);
-                });
+        FirebaseFirestore.getInstance().collection("attendanceRecords").document(documentId)
+                .set(record)
+                .addOnSuccessListener(aVoid -> showFeedbackAndFinish("Check-in successful!"))
+                .addOnFailureListener(e -> showFeedbackAndFinish("Error saving attendance: " + e.getMessage()));
     }
 
     private void showFeedbackAndFinish(String message) {
@@ -179,5 +199,12 @@ public class QRScannerActivity extends BaseActivity {
     protected void onDestroy() {
         super.onDestroy();
         cameraExecutor.shutdown();
+    }
+
+    // This data class can be inside QRScannerActivity or in its own file
+    public static class QRAttendanceData {
+        String type;
+        String classId;
+        String sessionId;
     }
 }

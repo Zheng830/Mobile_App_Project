@@ -1,13 +1,17 @@
 package com.example.project;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -15,8 +19,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.project.lostfound.LostFound;
 import com.example.project.stepcounter.stepCounter;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.gson.Gson;
 import com.google.zxing.BarcodeFormat;
@@ -36,49 +40,44 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends BaseActivity {
 
-    private Button btnLogout;
-    private Button btnUser;
-    private Button btnStepCounter;
-    private Button btnLostFound;
     private static final String TAG = "MainActivity";
 
-    // Firebase & Auth
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
 
     private ChallengeAdapter challengeAdapter;
     private List<Challenge> challengeList;
 
-    // QR Code Generation
     private final ExecutorService qrGeneratorExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Initialize Firebase services
         mAuth = FirebaseAuth.getInstance();
-        btnUser = findViewById(R.id.btnUser);
-        btnLogout = findViewById(R.id.btnLogout);
-        btnStepCounter = findViewById(R.id.btnStepCounter);
-        btnLostFound = findViewById(R.id.btnLostFound);
-        //logout button
-        btnLogout.setOnClickListener(v ->{
         db = FirebaseFirestore.getInstance();
 
-        // Setup UI Components
         setupButtons();
         setupChallengesRecyclerView();
 
-        // Load initial data
         loadDailyChallenges();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser == null) {
+            navigateToLogin();
+        }
     }
 
     private void setupButtons() {
         Button btnLogout = findViewById(R.id.btnLogout);
         Button btnUser = findViewById(R.id.btnUser);
+        Button btnStepCounter = findViewById(R.id.btnStepCounter);
+        Button btnLostFound = findViewById(R.id.btnLostFound);
         Button openScannerButton = findViewById(R.id.openScannerButton);
         Button generateQrButton = findViewById(R.id.generateQrButton);
 
@@ -89,30 +88,23 @@ public class MainActivity extends BaseActivity {
         });
 
         btnUser.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
-            startActivity(intent);
+            startActivity(new Intent(MainActivity.this, ProfileActivity.class));
         });
 
-        // Step Counter Click Listener
         btnStepCounter.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, stepCounter.class);
-            startActivity(intent);
+            startActivity(new Intent(MainActivity.this, stepCounter.class));
         });
 
-        // Lost and Found Click Listener
         btnLostFound.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, LostFound.class);
-            startActivity(intent);
+            startActivity(new Intent(MainActivity.this, LostFound.class));
         });
 
         openScannerButton.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, QRScannerActivity.class);
-            startActivity(intent);
+            startActivity(new Intent(MainActivity.this, QRScannerActivity.class));
         });
 
         generateQrButton.setOnClickListener(v -> {
-            //testing
-            generateAndDisplayQrCode("TEST-101");
+            generateAndDisplayQrCode("CLASS-TEST-101");
         });
     }
 
@@ -124,21 +116,6 @@ public class MainActivity extends BaseActivity {
         challengeRecyclerView.setAdapter(challengeAdapter);
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        if (mAuth.getCurrentUser() == null) {
-            navigateToLogin();
-        }
-    }
-
-    private void navigateToLogin() {
-        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
-    }
-
     private void loadDailyChallenges() {
         Calendar calendar = Calendar.getInstance();
         int year = calendar.get(Calendar.YEAR);
@@ -148,74 +125,79 @@ public class MainActivity extends BaseActivity {
 
         db.collection("challenges")
                 .whereGreaterThanOrEqualTo("randomId", dailySeed)
-                .orderBy("randomId", Query.Direction.ASCENDING)
+                .orderBy("randomId")
                 .limit(3)
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && task.getResult() != null) {
                         challengeList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
-                            Challenge challenge = document.toObject(Challenge.class);
-                            challengeList.add(challenge);
+                            challengeList.add(document.toObject(Challenge.class));
                         }
                         Log.d(TAG, "Initial query found " + challengeList.size() + " challenges.");
 
-                        int challengesFound = challengeList.size();
-                        if (challengesFound < 3) {
-                            int needed = 3 - challengesFound;
-                            db.collection("challenges")
-                                    .orderBy("randomId", Query.Direction.ASCENDING)
-                                    .limit(needed)
-                                    .get()
-                                    .addOnSuccessListener(nextTask -> {
-                                        for (QueryDocumentSnapshot document : nextTask) {
-                                            Challenge challenge = document.toObject(Challenge.class);
-                                            if (!challengeList.contains(challenge)) {
-                                                challengeList.add(challenge);
-                                            }
-                                        }
-                                        Log.d(TAG, "Fetched additional challenges. Total: " + challengeList.size());
-                                        challengeAdapter.notifyDataSetChanged();
-                                    })
-                                    .addOnFailureListener(e -> {
-                                        Log.w(TAG, "Error getting additional documents.", e);
-                                        challengeAdapter.notifyDataSetChanged();
-                                    });
+                        if (challengeList.size() < 3) {
+                            fetchRemainingChallenges(3 - challengeList.size());
                         } else {
                             challengeAdapter.notifyDataSetChanged();
                         }
                     } else {
                         Log.w(TAG, "Error getting documents.", task.getException());
+                        Toast.makeText(MainActivity.this, "Failed to load challenges.", Toast.LENGTH_SHORT).show();
                     }
+                });
+    }
+
+    private void fetchRemainingChallenges(int limit) {
+        db.collection("challenges")
+                .orderBy("randomId")
+                .limit(limit)
+                .get()
+                .addOnSuccessListener(nextTask -> {
+                    for (QueryDocumentSnapshot document : nextTask) {
+                        Challenge challenge = document.toObject(Challenge.class);
+                        if (!challengeList.contains(challenge)) {
+                            challengeList.add(challenge);
+                        }
+                    }
+                    Log.d(TAG, "Fetched additional challenges. Total: " + challengeList.size());
+                    challengeAdapter.notifyDataSetChanged();
+                })
+                .addOnFailureListener(e -> {
+                    Log.w(TAG, "Error getting additional documents.", e);
+                    challengeAdapter.notifyDataSetChanged();
                 });
     }
 
     private void generateAndDisplayQrCode(String classId) {
         Toast.makeText(this, "Generating QR Code...", Toast.LENGTH_SHORT).show();
+
         qrGeneratorExecutor.execute(() -> {
+            QRScannerActivity.QRAttendanceData attendanceData = new QRScannerActivity.QRAttendanceData();
+            attendanceData.type = "ATTENDANCE_CHECK_IN";
+            attendanceData.classId = classId;
+            attendanceData.sessionId = createUtcTimestamp();
+
+            Gson gson = new Gson();
+            String jsonQrData = gson.toJson(attendanceData);
+            Log.d(TAG, "Generated QR JSON: " + jsonQrData);
+
             try {
-                QRScannerActivity.QRAttendanceData attendanceData = new QRScannerActivity.QRAttendanceData();
-                attendanceData.type = "ATTENDANCE_CHECK_IN";
-                attendanceData.classId = classId;
-
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
-                sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
-                attendanceData.sessionId = sdf.format(new Date());
-
-                Gson gson = new Gson();
-                String jsonQrData = gson.toJson(attendanceData);
-                Log.d(TAG, "Generated QR JSON: " + jsonQrData);
-
-                final Bitmap qrCodeBitmap = createQrCodeBitmap(jsonQrData, 300, 300);
-
+                final Bitmap qrCodeBitmap = createQrCodeBitmap(jsonQrData, 400, 400);
                 runOnUiThread(() -> showQrCodeDialog(qrCodeBitmap, classId));
-
             } catch (WriterException e) {
                 Log.e(TAG, "Failed to generate QR code", e);
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "Could not generate QR code.", Toast.LENGTH_SHORT).show());
             }
         });
     }
+
+    private String createUtcTimestamp() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+        sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return sdf.format(new Date());
+    }
+
 
     private void showQrCodeDialog(Bitmap qrBitmap, String classId) {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.activity_generateqr, null);
@@ -233,8 +215,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private Bitmap createQrCodeBitmap(String data, int width, int height) throws WriterException {
-        QRCodeWriter writer = new QRCodeWriter();
-        BitMatrix bitMatrix = writer.encode(data, BarcodeFormat.QR_CODE, width, height);
+        BitMatrix bitMatrix = new QRCodeWriter().encode(data, BarcodeFormat.QR_CODE, width, height);
 
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565);
         for (int x = 0; x < width; x++) {
@@ -243,5 +224,20 @@ public class MainActivity extends BaseActivity {
             }
         }
         return bitmap;
+    }
+
+    private void navigateToLogin() {
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (qrGeneratorExecutor != null && !qrGeneratorExecutor.isShutdown()) {
+            qrGeneratorExecutor.shutdown();
+        }
     }
 }
