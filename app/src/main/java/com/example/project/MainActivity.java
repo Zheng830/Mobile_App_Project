@@ -1,12 +1,7 @@
 package com.example.project;
 
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -17,6 +12,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.project.lostfound.LostFound;
+import com.example.project.stepcounter.stepCounter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
@@ -39,6 +36,10 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends BaseActivity {
 
+    private Button btnLogout;
+    private Button btnUser;
+    private Button btnStepCounter;
+    private Button btnLostFound;
     private static final String TAG = "MainActivity";
 
     // Firebase & Auth
@@ -59,6 +60,12 @@ public class MainActivity extends BaseActivity {
 
         // Initialize Firebase services
         mAuth = FirebaseAuth.getInstance();
+        btnUser = findViewById(R.id.btnUser);
+        btnLogout = findViewById(R.id.btnLogout);
+        btnStepCounter = findViewById(R.id.btnStepCounter);
+        btnLostFound = findViewById(R.id.btnLostFound);
+        //logout button
+        btnLogout.setOnClickListener(v ->{
         db = FirebaseFirestore.getInstance();
 
         // Setup UI Components
@@ -83,6 +90,18 @@ public class MainActivity extends BaseActivity {
 
         btnUser.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
+            startActivity(intent);
+        });
+
+        // Step Counter Click Listener
+        btnStepCounter.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, stepCounter.class);
+            startActivity(intent);
+        });
+
+        // Lost and Found Click Listener
+        btnLostFound.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, LostFound.class);
             startActivity(intent);
         });
 
