@@ -46,45 +46,34 @@ public class QRScannerActivity extends AppCompatActivity {
     private PreviewView previewView;
     private final AtomicBoolean isProcessing = new AtomicBoolean(false);
 
-    // Modern way to handle permission requests. This is the core of the solution.
     private final ActivityResultLauncher<String> requestPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (isGranted) {
                     Log.d(TAG, "PERMISSION GRANTED. Starting camera...");
                     startCamera();
                 } else {
-                    // This block runs if the user explicitly denies the permission.
                     Log.w(TAG, "PERMISSION DENIED.");
                     Toast.makeText(this, "Camera permission is required to scan QR codes.", Toast.LENGTH_LONG).show();
-                    finish(); // Close the activity as it cannot function without permission.
+                    finish();
                 }
             });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Assuming your layout file is named activity_qr.xml
-        // and contains a PreviewView with id = camera_preview
         setContentView(R.layout.activity_qr);
 
         previewView = findViewById(R.id.camera_preview);
         cameraExecutor = Executors.newSingleThreadExecutor();
 
-        // This is the single entry point for the permission logic.
         checkForPermissionAndStart();
     }
 
-    /**
-     * Checks for camera permission. If granted, starts the camera.
-     * If not, it launches the permission request dialog.
-     */
     private void checkForPermissionAndStart() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             Log.d(TAG, "Permission already available. Starting camera directly.");
             startCamera();
         } else {
-            // Permission is not granted. Launch the dialog.
-            // The result will be handled by the 'requestPermissionLauncher' callback.
             Log.d(TAG, "Permission not available. Requesting permission now.");
             requestPermissionLauncher.launch(Manifest.permission.CAMERA);
         }
@@ -111,32 +100,28 @@ public class QRScannerActivity extends AppCompatActivity {
                         .build();
                 BarcodeScanner scanner = BarcodeScanning.getClient(options);
 
-                // --- THIS IS THE CORRECTED ANALYSIS BLOCK ---
                 imageAnalysis.setAnalyzer(cameraExecutor, imageProxy -> {
                     if (isProcessing.get()) {
                         imageProxy.close();
                         return;
                     }
 
-                    // This annotation is required to safely use getImage()
                     @SuppressLint("UnsafeOptInUsageError")
                     android.media.Image mediaImage = imageProxy.getImage();
 
-                    // The null check is still good practice
                     if (mediaImage != null) {
                         InputImage image = InputImage.fromMediaImage(mediaImage, imageProxy.getImageInfo().getRotationDegrees());
                         scanner.process(image)
                                 .addOnSuccessListener(barcodes -> {
                                     if (!barcodes.isEmpty()) {
-                                        isProcessing.set(true); // Stop further processing
+                                        isProcessing.set(true);
                                         String qrCodeData = barcodes.get(0).getRawValue();
                                         Log.d(TAG, "QR Code detected: " + qrCodeData);
                                         runOnUiThread(() -> handleScannedData(qrCodeData));
                                     }
                                 })
-                                .addOnCompleteListener(task -> imageProxy.close()); // Always close the proxy after processing
+                                .addOnCompleteListener(task -> imageProxy.close());
                     } else {
-                        // If mediaImage is null, we must still close the proxy
                         imageProxy.close();
                     }
                 });
@@ -153,7 +138,6 @@ public class QRScannerActivity extends AppCompatActivity {
     }
 
     private void handleScannedData(String qrData) {
-        // This function remains the same
         try {
             Gson gson = new Gson();
             QRScannerActivity.QRAttendanceData attendanceData = gson.fromJson(qrData, QRScannerActivity.QRAttendanceData.class);
@@ -169,7 +153,6 @@ public class QRScannerActivity extends AppCompatActivity {
     }
 
     private void recordAttendanceInFirestore(QRScannerActivity.QRAttendanceData attendanceData) {
-        // This function remains the same
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             showFeedbackAndFinish("You are not logged in.");
@@ -201,7 +184,6 @@ public class QRScannerActivity extends AppCompatActivity {
         cameraExecutor.shutdown();
     }
 
-    // This data class can be inside QRScannerActivity or in its own file
     public static class QRAttendanceData {
         String type;
         String classId;
