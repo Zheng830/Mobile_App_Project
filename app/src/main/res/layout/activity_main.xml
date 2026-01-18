@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <!-- Top Toolbar Buttons -->
     <Button
         android:id="@+id/btnLogout"
         android:layout_width="wrap_content"
@@ -27,7 +26,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Logo ImageView -->
     <ImageView
         android:id="@+id/logoImageView"
         android:layout_width="100dp"
@@ -39,7 +37,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnLogout" />
 
-    <!-- Feature Buttons in a Flow -->
     <androidx.constraintlayout.helper.widget.Flow
         android:id="@+id/buttonFlow"
         android:layout_width="0dp"
@@ -57,8 +54,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/logoImageView" />
 
-    <!-- Button Definitions (Referenced by Flow) -->
-    <!-- tools:ignore is used because their constraints are handled entirely by the Flow helper -->
     <Button
         android:id="@+id/btnStepCounter"
         style="@style/FeatureButton"
@@ -96,7 +91,6 @@
         android:text="Feature 4"
         tools:ignore="MissingConstraints" />
 
-    <!-- === VERTICALLY-CHAINED CHALLENGE SECTION === -->
 
     <TextView
         android:id="@+id/tvChallenges"

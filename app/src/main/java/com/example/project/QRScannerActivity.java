@@ -127,6 +127,7 @@ public class QRScannerActivity extends AppCompatActivity {
                 });
                 // ---------------------------------------------
 
+                assert cameraProvider != null;
                 cameraProvider.unbindAll();
                 cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis);
 
