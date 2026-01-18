@@ -46,6 +46,11 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
+    implementation(libs.guava)
+    implementation(libs.firebase.crashlytics.buildtools)
+    implementation(libs.gson)
+    implementation(libs.zxing.core)
+    implementation(libs.camera.camera2.pipe)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
