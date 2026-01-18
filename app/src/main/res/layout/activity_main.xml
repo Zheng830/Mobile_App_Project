@@ -52,11 +52,33 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/challengesRecyclerView"
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/tvChallenges"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        android:padding="8dp"
         tools:listitem="@layout/challenge_card" />
+
+    <Button
+        android:id="@+id/btnStepCounter"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Step Counter"
+        android:layout_marginTop="16dp"
+        android:layout_marginHorizontal="20dp"
+        app:layout_constraintTop_toBottomOf="@id/challengesRecyclerView"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <Button
+        android:id="@+id/btnLostFound"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Lost and Found"
+        android:layout_marginTop="8dp"
+        android:layout_marginHorizontal="20dp"
+        app:layout_constraintTop_toBottomOf="@id/btnStepCounter"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

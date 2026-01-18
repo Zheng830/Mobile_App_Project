@@ -24,6 +24,12 @@
         <activity android:name=".RegisterActivity"/>
         <activity android:name=".MainActivity"/>
         <activity android:name=".ProfileActivity"/>
+        <activity android:name=".lostfound.EditItemActivity" />
+        <activity android:name=".lostfound.LostFound" />
+        <activity android:name=".lostfound.AddItemActivity" />
+        <activity android:name=".stepcounter.stepCounter" />
+        <activity android:name=".stepcounter.create_activity"/>
+        <activity android:name=".stepcounter.EditGoalActivity"/>
 
     </application>
 

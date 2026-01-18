@@ -9,6 +9,8 @@ import androidx.activity.EdgeToEdge;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.project.lostfound.LostFound;
+import com.example.project.stepcounter.stepCounter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -22,6 +24,8 @@ public class MainActivity extends BaseActivity {
 
     private Button btnLogout;
     private Button btnUser;
+    private Button btnStepCounter;
+    private Button btnLostFound;
     private FirebaseAuth mAuth;
     private static final String TAG ="MainActivity";
     private RecyclerView challengeRecyclerView;
@@ -38,6 +42,8 @@ public class MainActivity extends BaseActivity {
         mAuth = FirebaseAuth.getInstance();
         btnUser = findViewById(R.id.btnUser);
         btnLogout = findViewById(R.id.btnLogout);
+        btnStepCounter = findViewById(R.id.btnStepCounter);
+        btnLostFound = findViewById(R.id.btnLostFound);
         //logout button
         btnLogout.setOnClickListener(v ->{
             mAuth.signOut();
@@ -48,6 +54,18 @@ public class MainActivity extends BaseActivity {
         //user profile button
         btnUser.setOnClickListener(v ->{
             Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
+            startActivity(intent);
+        });
+
+        // Step Counter Click Listener
+        btnStepCounter.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, stepCounter.class);
+            startActivity(intent);
+        });
+
+        // Lost and Found Click Listener
+        btnLostFound.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, LostFound.class);
             startActivity(intent);
         });
 
