@@ -9,8 +9,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity; // Inherit from AppCompatActivity directly for this test
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.Preview;
@@ -37,7 +36,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-// We will extend AppCompatActivity directly to isolate the problem.
 public class QRScannerActivity extends AppCompatActivity {
 
     private static final String TAG = "QRScannerActivity";
@@ -125,7 +123,6 @@ public class QRScannerActivity extends AppCompatActivity {
                         imageProxy.close();
                     }
                 });
-                // ---------------------------------------------
 
                 assert cameraProvider != null;
                 cameraProvider.unbindAll();
