@@ -89,8 +89,6 @@ public class RegisterActivity extends BaseActivity {
         user.put("email", email);
         user.put("name", null);
         user.put("matricNo", null);
-        user.put("phoneNo", null);
-        user.put("profileImageUrl", null);
 
         db.collection("users").document(userID).set(user).addOnSuccessListener(aVoid ->{
             Toast.makeText(RegisterActivity.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();
