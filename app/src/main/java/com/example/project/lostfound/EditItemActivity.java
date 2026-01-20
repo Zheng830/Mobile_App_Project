@@ -9,9 +9,10 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.project.BaseActivity;
 import com.example.project.R;
 
-public class EditItemActivity extends AppCompatActivity {
+public class EditItemActivity extends BaseActivity {
 
     private EditText editName, editDescription, editPhone;
     private Button btnUpdate, btnDelete;

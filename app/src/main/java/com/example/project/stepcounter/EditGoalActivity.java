@@ -8,9 +8,10 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.project.BaseActivity;
 import com.example.project.R;
 
-public class EditGoalActivity extends AppCompatActivity {
+public class EditGoalActivity extends BaseActivity {
 
     private EditText goalNameEdit, stepGoalEdit;
     private Button updateBtn, deleteBtn;

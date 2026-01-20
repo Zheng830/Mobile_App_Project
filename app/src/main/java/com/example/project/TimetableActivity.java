@@ -24,7 +24,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-public class TimetableActivity extends AppCompatActivity implements SensorEventListener {
+public class TimetableActivity extends BaseActivity {
 
     DatabaseHelper myDb; // <--- CHANGED: Removed the old package prefix
     EditText editSubject, editTime, editId;

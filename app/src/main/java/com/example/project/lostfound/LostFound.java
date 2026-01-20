@@ -10,12 +10,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.project.BaseActivity;
 import com.example.project.R;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class LostFound extends AppCompatActivity {
+public class LostFound extends BaseActivity {
 
     private RecyclerView recyclerView;
     private ItemAdapter adapter;

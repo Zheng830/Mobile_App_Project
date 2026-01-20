@@ -13,11 +13,12 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.project.BaseActivity;
 import com.example.project.R;
 
 import java.util.ArrayList;
 
-public class stepCounter extends AppCompatActivity implements SensorEventListener {
+public class stepCounter extends BaseActivity {
 
     private SensorManager sensorManager;
     private Sensor stepSensor;

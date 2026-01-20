@@ -10,7 +10,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.HashMap;
 import java.util.Map;
 
-public class AddNewsActivity extends AppCompatActivity {
+public class AddNewsActivity extends BaseActivity {
 
     EditText titleInput, descInput;
     Button saveBtn;

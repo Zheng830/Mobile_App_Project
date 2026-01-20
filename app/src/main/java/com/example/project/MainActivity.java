@@ -80,6 +80,8 @@ public class MainActivity extends BaseActivity {
         Button btnLostFound = findViewById(R.id.btnLostFound);
         Button openScannerButton = findViewById(R.id.openScannerButton);
         Button generateQrButton = findViewById(R.id.generateQrButton);
+        Button btnTimetable = findViewById(R.id.btnOpenTimetable);
+        Button btnNews = findViewById(R.id.btnOpenNews);
 
         btnLogout.setOnClickListener(v -> {
             mAuth.signOut();
@@ -105,6 +107,14 @@ public class MainActivity extends BaseActivity {
 
         generateQrButton.setOnClickListener(v -> {
             generateAndDisplayQrCode("CLASS-TEST-101");
+        });
+
+        btnTimetable.setOnClickListener(v -> {
+            startActivity(new Intent(MainActivity.this, TimetableActivity.class));
+        });
+
+        btnNews.setOnClickListener(v -> {
+            startActivity(new Intent(MainActivity.this, NewsActivity.class));
         });
     }
 
