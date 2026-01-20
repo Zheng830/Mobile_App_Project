@@ -38,6 +38,9 @@
         <activity android:name=".stepcounter.create_activity"/>
         <activity android:name=".stepcounter.EditGoalActivity"/>
         <activity android:name=".QRScannerActivity"/>
+        <activity android:name=".NewsActivity" android:exported="false"/>
+        <activity android:name=".AddNewsActivity" android:exported="false"/>
+        <activity android:name=".TimetableActivity" android:exported="false"/>
 
     </application>
 

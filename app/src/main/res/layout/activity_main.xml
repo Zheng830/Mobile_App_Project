@@ -46,7 +46,7 @@
         android:layout_marginEnd="16dp"
         app:flow_horizontalGap="8dp"
         app:flow_verticalGap="8dp"
-        app:constraint_referenced_ids="btnStepCounter,btnLostFound,openScannerButton,generateQrButton"
+        app:constraint_referenced_ids="btnStepCounter,btnLostFound,openScannerButton,generateQrButton,btnOpenTimetable,btnOpenNews"
         app:flow_horizontalStyle="spread_inside"
         app:flow_maxElementsWrap="2"
         app:flow_wrapMode="chain"
@@ -77,6 +77,18 @@
         style="@style/FeatureButton"
         android:backgroundTint="?attr/colorSecondary"
         android:text="Generate Test QR"
+        tools:ignore="MissingConstraints" />
+    <Button
+        android:id="@+id/btnOpenTimetable"
+        style="@style/FeatureButton"
+        android:backgroundTint="?attr/colorSecondary"
+        android:text="Timetable"
+        tools:ignore="MissingConstraints" />
+    <Button
+        android:id="@+id/btnOpenNews"
+        style="@style/FeatureButton"
+        android:backgroundTint="?attr/colorSecondary"
+        android:text="News"
         tools:ignore="MissingConstraints" />
 
 
