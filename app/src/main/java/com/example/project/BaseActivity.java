@@ -20,7 +20,6 @@ public class BaseActivity extends AppCompatActivity implements SensorEventListen
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         registerSensor();
     }
